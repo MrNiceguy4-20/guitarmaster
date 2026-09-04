@@ -12,16 +12,15 @@ class AppViewModel: ObservableObject {
     private var cancellables = Set<AnyCancellable>()
 
     init() {
-        // Connect the conductor to the audio engine
+
         Conductor.shared.setEngine(audioEngine)
         loadBuiltInPresets()
-        addBlankPreset() // <- New blank preset with default amp
+        addBlankPreset()
 
         Task { @MainActor in
             audioEngine.start()
         }
 
-        // Observe bypass toggle
         $isBypassed
             .sink { [weak self] bypassed in
                 guard let self else { return }
@@ -31,20 +30,18 @@ class AppViewModel: ObservableObject {
             }
             .store(in: &cancellables)
 
-        // Update engine when current preset changes
         $currentPreset
             .debounce(for: .milliseconds(50), scheduler: RunLoop.main)
             .sink { [weak self] preset in
                 guard let self else { return }
                 Task { @MainActor in
                     if let preset {
-                        self.audioEngine.buildChain(for: preset) // Build chain includes only enabled pedals
+                        self.audioEngine.buildChain(for: preset)
                     }
                 }
             }
             .store(in: &cancellables)
 
-        // Update engine when master volume changes
         $masterVolume
             .debounce(for: .milliseconds(50), scheduler: RunLoop.main)
             .sink { [weak self] volume in
@@ -56,12 +53,10 @@ class AppViewModel: ObservableObject {
             .store(in: &cancellables)
     }
 
-    // MARK: - Add Blank Preset (updated with default amp)
     func addBlankPreset() {
-        // Use a default amp template (Mesa Boogie Mark IV)
+
         let defaultAmpTemplate = AmpLibrary.templates["Mesa Boogie Mark IV"]!
-        
-        // Set neutral knob values (0.5 for all)
+
         var neutralKnobs: [String: Float] = [:]
         for knobName in ["LEAD GAIN", "LEAD VOL", "EQ 80Hz", "EQ 240Hz", "EQ 750Hz", "EQ 2.2kHz", "EQ 6.6kHz"] {
             neutralKnobs[knobName] = 0.5
@@ -94,15 +89,13 @@ class AppViewModel: ObservableObject {
         }
     }
 
-    // MARK: - Engine Parameter Update
     func updateEngineParameters() {
         guard let preset = currentPreset else { return }
         Task { @MainActor in
-            audioEngine.buildChain(for: preset) // Always rebuild chain with current enabled pedals
+            audioEngine.buildChain(for: preset)
         }
     }
 
-    // MARK: - Pedal Helpers (Public)
     func makePedal(type: String) -> Pedal {
         guard let template = PedalLibrary.templates[type] else {
             return Pedal(type: type)
@@ -112,7 +105,6 @@ class AppViewModel: ObservableObject {
             knobValues[knobName] = 0.5
         }
 
-        // Special handling for RV-3 default values
         if type == "BossRV3" {
             knobValues = ["Reverb": 0.5, "Delay": 0.5, "Effect Level": 0.5]
         }
@@ -137,9 +129,8 @@ class AppViewModel: ObservableObject {
         return (positions: positionsArray, sizes: sizesArray)
     }
 
-    // MARK: - Preset Management
     func loadBuiltInPresets() {
-        // --- TOOL PRESET ---
+
         let mesaTemplate = AmpLibrary.templates["Mesa Boogie Mark IV"]!
         let mesaKnobValues: [String: Float] = [
             "RHY GAIN": 0.7, "LEAD GAIN": 0.8,
@@ -173,7 +164,6 @@ class AppViewModel: ObservableObject {
             pedalsKnobSizes: toolPedalKnobData.sizes
         )
 
-        // --- AC/DC PRESET ---
         let marshallTemplate = AmpLibrary.templates["Marshall JCM800"]!
         let marshallKnobValues: [String: Float] = [
             "Preamp Gain": 0.8, "Bass": 0.6, "Mid": 0.5, "Treble": 0.7,

@@ -8,9 +8,9 @@ import AVFoundation
 
 class AudioEngine {
     let engine = AudioKit.AudioEngine()
-    
-    var input: Node     // Can be PluckedString or mic
-    
+
+    var input: Node
+
     private var wetMixer: Mixer
     private var dryMixer: Mixer
     private var effectNodes: [Node] = []
@@ -20,14 +20,14 @@ class AudioEngine {
         wetMixer = Mixer()
         dryMixer = Mixer()
         engine.output = Mixer(wetMixer, dryMixer)
-        
+
         if let inputNode = engine.input {
             input = Fader(inputNode)
         } else {
             input = Fader(Mixer())
         }
     }
-    
+
     func start() {
         do {
             try engine.start()
@@ -36,11 +36,11 @@ class AudioEngine {
             print("AudioEngine failed to start: \(error.localizedDescription)")
         }
     }
-    
+
     func stop() {
         engine.stop()
     }
-    
+
     func setBypass(_ isBypassed: Bool) {
         wetMixer.volume = isBypassed ? 0.0 : 1.0
         dryMixer.volume = isBypassed ? 1.0 : 0.0
@@ -52,7 +52,6 @@ class AudioEngine {
         }
     }
 
-    // --- Build audio chain including only enabled pedals ---
     func buildChain(for preset: SongPreset) {
         engine.stop()
         wetMixer.removeAllInputs()
@@ -62,7 +61,6 @@ class AudioEngine {
 
         var currentNode: Node = input
 
-        // --- Pedal Chain ---
         for pedal in preset.pedals where pedal.enabled {
             var newEffectNode: Node?
             switch pedal.type {
@@ -76,7 +74,7 @@ class AudioEngine {
                 continue
             case "BossCE2":
                 newEffectNode = DunneAudioKit.Chorus(currentNode)
-            case "BossTR2":  // Boss TR-2 Tremolo
+            case "BossTR2":
                 let soundpipeTremolo = SoundpipeAudioKit.Tremolo(currentNode)
                 soundpipeTremolo.frequency = AUValue(pedal.knobValues["Rate"] ?? 0.5)
                 soundpipeTremolo.depth = AUValue(pedal.knobValues["Depth"] ?? 0.5)
@@ -88,19 +86,19 @@ class AudioEngine {
                 let reverb = CostelloReverb(currentNode)
                 reverb.feedback = AUValue(pedal.knobValues["Mix"] ?? 0.5)
                 reverb.cutoffFrequency = AUValue(5000 + (pedal.knobValues["Tone"] ?? 0.5) * 8000)
-                
+
                 let delay = Delay(reverb)
                 delay.time = AUValue(0.1 + (pedal.knobValues["DelayTime"] ?? 0.5) * 1.0)
                 delay.feedback = AUValue((pedal.knobValues["Feedback"] ?? 0.5) * 0.8)
                 delay.dryWetMix = AUValue(pedal.knobValues["Mix"] ?? 0.5)
-                
+
                 newEffectNode = delay
             case "BossDD2":
                 let delay = Delay(currentNode)
                 delay.time = AUValue(0.1 + (pedal.knobValues["Time"] ?? 0.5) * 1.0)
                 delay.feedback = AUValue((pedal.knobValues["Feedback"] ?? 0.5) * 0.95)
                 delay.dryWetMix = AUValue(pedal.knobValues["Level"] ?? 0.5)
-                
+
                 let mode = pedal.knobValues["Mode"] ?? 0.0
                 let modeIndex = min(Int(mode * 4), 3)
                 switch modeIndex {
@@ -121,8 +119,8 @@ class AudioEngine {
             case "BossPolyShifterXS1":
                 let pitchShifter = PitchShifter(currentNode)
                 let shiftValue = pedal.knobValues["Shift"] ?? 0.5
-                let coarseSemitones = Float(shiftValue * 72 - 36) // -36 to +36 semitones
-                let detuneCents = Float(pedal.knobValues["Detune"] ?? 0.5) * 40 - 20 // -20 to +20 cents
+                let coarseSemitones = Float(shiftValue * 72 - 36)
+                let detuneCents = Float(pedal.knobValues["Detune"] ?? 0.5) * 40 - 20
                 let totalPitch = coarseSemitones + (detuneCents / 100.0)
                 pitchShifter.shift = AUValue(totalPitch)
                 pitchShifter.dryWetMix = AUValue(pedal.knobValues["Balance"] ?? 0.5)
@@ -136,7 +134,6 @@ class AudioEngine {
             }
         }
 
-        // --- Amp Chain ---
         switch preset.amp.name {
         case "Marshall JCM800":
             let ampSim = TanhDistortion(currentNode)
@@ -152,7 +149,7 @@ class AudioEngine {
             }
             let masterPresence = EqualizerFilter(eqNodes.last!)
             let masterVol = Fader(masterPresence)
-            
+
             currentNode = masterVol
             ampNodes = [leadGain] + eqNodes + [masterPresence, masterVol]
         default:
@@ -235,8 +232,8 @@ class AudioEngine {
             case "BossPolyShifterXS1":
                 if let pitchShifter = node as? PitchShifter {
                     let shiftValue = pedal.knobValues["Shift"] ?? 0.5
-                    let coarseSemitones = Float(shiftValue * 72 - 36) // -36 to +36 semitones
-                    let detuneCents = Float(pedal.knobValues["Detune"] ?? 0.5) * 40 - 20 // -20 to +20 cents
+                    let coarseSemitones = Float(shiftValue * 72 - 36)
+                    let detuneCents = Float(pedal.knobValues["Detune"] ?? 0.5) * 40 - 20
                     let totalPitch = coarseSemitones + (detuneCents / 100.0)
                     pitchShifter.shift = AUValue(totalPitch)
                     pitchShifter.dryWetMix = AUValue(pedal.knobValues["Balance"] ?? 0.5)
@@ -247,7 +244,6 @@ class AudioEngine {
             }
         }
 
-        // --- Amp parameter updates ---
         switch preset.amp.name {
         case "Marshall JCM800":
             if let ampSim = ampNodes.first(where: { $0 is TanhDistortion }) as? TanhDistortion,

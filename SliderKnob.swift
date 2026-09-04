@@ -5,11 +5,11 @@ struct SliderKnob: View {
     var size: CGFloat
     var knobImage: String
     var label: String
-    var onChange: (Float) -> Void // Added for real-time updates
-    
+    var onChange: (Float) -> Void
+
     @State private var knobValueText: String = ""
     @State private var dragStartValue: Float?
-    
+
     var body: some View {
         VStack {
             Image(knobImage)
@@ -21,11 +21,11 @@ struct SliderKnob: View {
                         .onChanged { gesture in
                             let totalHeight = size - 8
                             let dragY = -gesture.translation.height / totalHeight
-                            
+
                             if dragStartValue == nil {
                                 dragStartValue = value
                             }
-                            
+
                             var newVal = (dragStartValue ?? 0) + Float(dragY)
                             newVal = min(max(newVal, 0), 1)
                             value = newVal
@@ -49,7 +49,7 @@ struct SliderKnob: View {
                     knobValueText = String(format: "%.2f", newValue)
                     onChange(newValue)
                 }
-            
+
             Text(label)
                 .font(.caption)
             Text(knobValueText)

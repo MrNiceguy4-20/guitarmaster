@@ -16,14 +16,12 @@ struct PedalView: View {
 
     @State private var dragOffset: CGSize = .zero
 
-    // MODIFIED: Set gridSize to 10 for finer snapping
     private let gridSize: CGFloat = 10
 
     var body: some View {
         GeometryReader { geo in
             let h = geo.size.height
 
-            // MODIFIED: Changed default x to 600 to allow leftward drag to -500
             let pedalPos = pedal.position ?? CGPoint(x: 700, y: h / 2)
 
             ZStack {
@@ -64,27 +62,25 @@ struct PedalView: View {
                     .frame(width: max(10, h * 0.06), height: max(10, h * 0.06))
                     .offset(x: geo.size.width * 0.36, y: -h * 0.42)
             }
-            // MODIFIED: Increased offset to pedalWidth to ensure visibility at x = -500
+
             .position(x: pedalPos.x + dragOffset.width + pedalWidth, y: pedalPos.y + dragOffset.height)
             .gesture(
                 DragGesture()
                     .onChanged { value in
                         dragOffset = value.translation
-                        // MODIFIED: Added debug logging for drag changes
+
                         print("Drag changed - translation.width: \(value.translation.width), dragOffset: \(dragOffset.width)")
                     }
                     .onEnded { value in
                         var newX = pedalPos.x + value.translation.width
                         var newY = pedalPos.y + value.translation.height
 
-                        // MODIFIED: Changed minimum x to -500 to allow dragging to the desired negative position
                         newX = min(max(-600, newX), pedalboardWidth - pedalWidth / 2)
                         newY = min(max(pedalHeight / 2, newY), pedalboardHeight - pedalHeight / 2)
 
-                        // MODIFIED: Re-enabled snapping with gridSize = 10
                         let snappedX = (newX / gridSize).rounded() * gridSize
                         let snappedY = (newY / gridSize).rounded() * gridSize
-                        // MODIFIED: Enhanced debug logging to track drag behavior
+
                         print("Drag ended - pedalPos.x: \(pedalPos.x), translation.width: \(value.translation.width), newX: \(newX), snappedX: \(snappedX)")
                         pedal.position = CGPoint(x: snappedX, y: snappedY)
 

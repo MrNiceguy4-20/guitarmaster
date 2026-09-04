@@ -17,7 +17,7 @@ struct ContentView: View {
             let pedalWidth: CGFloat = (pedalboardH - 40) * 0.6
 
             VStack(spacing: 0) {
-                // --- Top Controls ---
+
                 HStack {
                     Text("🎸 Guitar Rig")
                         .font(.system(size: dropdownH * 0.22, weight: .bold))
@@ -60,7 +60,6 @@ struct ContentView: View {
 
                 Divider()
 
-                // --- Amp Section ---
                 if let currentPreset = viewModel.currentPreset {
                     VStack {
                         HStack {
@@ -141,7 +140,6 @@ struct ContentView: View {
 
                 Divider()
 
-                // --- Pedal Section ---
                 VStack(spacing: 10) {
                     if let currentPreset = viewModel.currentPreset {
                         HStack {
@@ -155,7 +153,7 @@ struct ContentView: View {
 
                             Button("Add") {
                                 if let index = viewModel.presets.firstIndex(where: { $0.id == currentPreset.id }) {
-                                    // MODIFIED: Changed xPos to 600 to allow leftward drag to -500
+
                                     let xPos: CGFloat = 400
                                     let yPos = pedalboardH / 2
 
@@ -178,7 +176,6 @@ struct ContentView: View {
                         Image("background_pedal")
                             .resizable()
                             .frame(width: geometry.size.width, height: pedalboardH)
-                        // MODIFIED: Removed padding to ensure background image fills the section
 
                         if let currentPreset = viewModel.currentPreset {
                             ForEach(currentPreset.pedals.indices, id: \.self) { i in

@@ -12,7 +12,7 @@ struct AmpView: View {
         GeometryReader { geo in
             let w = geo.size.width
             let h = geo.size.height
-            
+
             ZStack {
                 Image(amp.imageName)
                     .resizable()
@@ -20,24 +20,24 @@ struct AmpView: View {
                     .clipped()
                     .cornerRadius(10)
                     .shadow(radius: 6)
-                
+
                 Text(amp.name)
                     .font(.title)
                     .fontWeight(.bold)
                     .foregroundColor(.white)
                     .shadow(color: .black, radius: 2)
                     .position(x: w * 0.5, y: h * 0.2)
-                
+
                 ForEach(Array(ampTemplate.knobNames.enumerated()), id: \.offset) { index, knobName in
                     let knobValueBinding = Binding<Float>(
                         get: { amp.knobValues[knobName] ?? 0.5 },
                         set: { newVal in
                             amp.knobValues[knobName] = newVal
-                            // Call viewModel method instead of accessing audioEngine directly
+
                             viewModel.updateEngineParameters()
                         }
                     )
-                    
+
                     if let sliderImage = ampTemplate.sliderImageName,
                        NSImage(named: sliderImage) != nil,
                        knobName.hasPrefix("EQ") {

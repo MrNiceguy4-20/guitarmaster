@@ -9,7 +9,7 @@ struct GuitarWindow: View {
         VStack(spacing: 20) {
             Text("Guitar Test Window")
                 .font(.title)
-            
+
             HStack(spacing: 5) {
                 ForEach(60..<72, id: \.self) { midiNote in
                     Button("\(midiNote)") {
@@ -20,7 +20,7 @@ struct GuitarWindow: View {
                     .cornerRadius(5)
                 }
             }
-            
+
             HStack(spacing: 20) {
                 Button("Start") {
                     conductor.start()

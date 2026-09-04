@@ -5,16 +5,15 @@ struct AmpKnob: View {
     var size: CGFloat
     var label: String
     var knobImage: String
-    var onChange: (Float) -> Void // Added for real-time updates
-    
+    var onChange: (Float) -> Void
+
     @State private var angle: Double = 0
     @State private var knobValueText: String = ""
-    
-    // Rotation limits
+
     private let minAngle: Double = -135
     private let maxAngle: Double = 135
-    private let sensitivity: Double = 0.5 // Added for gesture sensitivity
-    
+    private let sensitivity: Double = 0.5
+
     var body: some View {
         VStack {
             Image(knobImage)
@@ -29,7 +28,7 @@ struct AmpKnob: View {
                             var newAngle = atan2(-dy, dx) * 180 / .pi
                             newAngle = min(max(newAngle, minAngle), maxAngle)
                             angle = newAngle
-                            
+
                             let normalizedValue = Float((angle - minAngle) / (maxAngle - minAngle))
                             value = min(max(normalizedValue, 0), 1)
                             knobValueText = String(format: "%.2f", value)
@@ -50,7 +49,7 @@ struct AmpKnob: View {
                     knobValueText = String(format: "%.2f", newValue)
                     onChange(newValue)
                 }
-            
+
             Text(label)
                 .font(.caption)
             Text(knobValueText)

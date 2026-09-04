@@ -5,7 +5,7 @@ struct Pedal: Identifiable, Codable, Hashable {
     var type: String
     var knobValues: [String: Float] = [:]
     var enabled: Bool = true
-    var position: CGPoint? = nil   // Add this to track pedalboard position
+    var position: CGPoint? = nil
 }
 
 struct Amp: Codable, Hashable {

@@ -78,9 +78,9 @@ struct PedalLibrary {
             type: "BossPolyShifterXS1",
             imageName: "bosspolyshifterxs-1",
             knobPositions: [
-                CGPoint(x: 0.50, y: 0.28), // Shift (center)
-                CGPoint(x: 0.75, y: 0.28), // Balance (right)
-                CGPoint(x: 0.50, y: 0.50)  // Detune (bottom)
+                CGPoint(x: 0.50, y: 0.28),
+                CGPoint(x: 0.75, y: 0.28),
+                CGPoint(x: 0.50, y: 0.50)
             ],
             knobImageName: "bossce2_knob",
             knobSizes: Array(repeating: 0.18, count: 3),
